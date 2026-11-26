@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Booth JP SMART × IJFF 2026</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --pink-dark: #7A033C;
+      --pink-main: #C8085F;
+      --pink-soft: #FDF0F6;
+      --yellow: #FFE01B;
+      --white: #FFFFFF;
+      --bg: #F6EEF2;
+      --text-dark: #38041D;
+      --text-muted: #7B5869;
+      --green: #00A859;
+      --green-bg: #E6F9F0;
+      --orange: #E67E00;
+      --orange-bg: #FFF4E5;
+      --red: #D90429;
+      --red-bg: #FFEBEF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100dvh;
+    }
+
+    /* LOGIN SCREEN */
+    .login-screen {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #EC1075 0%, #B80656 50%, #6D0235 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(64, 0, 30, 0.4);
+      text-align: center;
+    }
+    .login-badge {
+      display: inline-block;
+      background: var(--pink-soft);
+      color: var(--pink-main);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .login-card h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 21px; color: var(--pink-dark); margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+
+    .field { text-align: left; margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 800; color: var(--pink-dark); margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid #EED4E1;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--pink-main); }
+
+    .login-err { color: var(--red); font-size: 12px; font-weight: 700; margin-bottom: 10px; display: none; }
+
+    /* APP SHELL */
+    .app-shell { max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
+
+    .admin-header {
+      background: linear-gradient(135deg, #7A033C 0%, #C8085F 100%);
+      color: var(--white);
+      padding: 16px 18px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 26px rgba(122, 3, 60, 0.25);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .header-brand h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 17px; }
+    .header-brand small { font-size: 11.5px; opacity: 0.9; font-weight: 600; }
+
+    .header-actions { display: flex; gap: 7px; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: var(--white);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 16px; padding: 10px 8px; text-align: center; }
+    .stat-box strong { display: block; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 22px; color: var(--yellow); }
+    .stat-box.stat-white strong { color: var(--white); }
+    .stat-box span { font-size: 10.5px; font-weight: 700; opacity: 0.92; }
+
+    .quota-bar-wrap { background: rgba(0, 0, 0, 0.22); height: 9px; border-radius: 99px; overflow: hidden; }
+    .quota-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FFE01B, #00E68A); border-radius: 99px; transition: width 0.5s ease; }
+    .quota-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-top: 5px; opacity: 0.9; }
+
+    .content-pad { padding: 16px 16px 0; }
+
+    .demo-banner {
+      background: #FFF6CC;
+      color: #7A5400;
+      border: 1.5px dashed #E5B200;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Cards */
+    .panel-card {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 8px 24px rgba(100, 10, 50, 0.08);
+      margin-bottom: 16px;
+    }
+    .panel-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px; color: var(--pink-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px 16px;
+      font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 14.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.14s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-yellow { background: linear-gradient(180deg, #FFF04D 0%, #FFD600 100%); color: var(--text-dark); box-shadow: 0 5px 0 #C48F00; }
+    .btn-magenta { background: linear-gradient(180deg, #EC1075 0%, #B80656 100%); color: var(--white); box-shadow: 0 5px 0 #750239; }
+    .btn-green { background: linear-gradient(180deg, #00C96B 0%, #009B52 100%); color: var(--white); box-shadow: 0 5px 0 #006B38; }
+    .btn-soft { background: var(--pink-soft); color: var(--pink-dark); }
+
+    /* QR Scanner Area */
+    #qr-reader-container {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #14080E;
+      margin-bottom: 12px;
+      display: none;
+      border: 2.5px solid var(--pink-main);
+    }
+    #qr-reader { width: 100%; }
+
+    /* Manual Code Input */
+    .manual-row { display: flex; gap: 8px; margin-top: 12px; }
+    .manual-row input {
+      flex: 1;
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 2px solid #EED4E1;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .manual-row input:focus { border-color: var(--pink-main); }
+    .manual-row button {
+      width: auto;
+      padding: 0 18px;
+      border-radius: 13px;
+      font-size: 13px;
+      box-shadow: none;
+    }
+
+    /* Search & Filter */
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #EBD3DF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--pink-main); }
+
+    .filter-pills { display: flex; gap: 7px; margin-bottom: 12px; }
+    .pill-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #EED4E1;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--pink-dark); border-color: var(--pink-dark); color: var(--white); }
+
+    /* Voucher List Items */
+    .voucher-list { display: flex; flex-direction: column; gap: 10px; }
+    .v-item {
+      border: 1.5px solid #F1DCE6;
+      border-radius: 16px;
+      padding: 12px 13px;
+      background: #FFFCFD;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .v-item.is-done { background: #F5FBF7; border-color: #C4ECD8; }
+    .v-code { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 15px; color: var(--pink-dark); letter-spacing: 0.6px; }
+    .v-name { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .v-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .badge-status {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .badge-pending { background: var(--orange-bg); color: var(--orange); }
+    .badge-done { background: var(--green-bg); color: var(--green); }
+
+    .btn-mini-acc {
+      margin-top: 6px;
+      background: var(--green);
+      color: var(--white);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* MODAL VERIFIKASI / ACC */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 2, 22, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: 26px;
+      padding: 22px 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-status-banner {
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .modal-status-banner.valid { background: var(--green-bg); color: #056638; border: 1.5px solid #8CE6B8; }
+    .modal-status-banner.used { background: var(--orange-bg); color: #8A4B00; border: 1.5px solid #FFD099; }
+    .modal-status-banner.invalid { background: var(--red-bg); color: var(--red); border: 1.5px solid #FFB3C1; }
+    .modal-status-banner .m-emoji { font-size: 38px; line-height: 1; margin-bottom: 6px; }
+    .modal-status-banner h3 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 18px; }
+    .modal-status-banner p { font-size: 12.5px; font-weight: 600; margin-top: 3px; }
+
+    .modal-details { background: #F9F5F7; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; }
+    .modal-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #EFE4EA; gap: 10px; }
+    .modal-row:last-child { border-bottom: none; }
+    .modal-row span { color: var(--text-muted); font-weight: 600; }
+    .modal-row strong { color: var(--text-dark); font-weight: 800; text-align: right; }
+
+    /* Circular Percentage Loader */
+    .loader-overlay { position: fixed; inset: 0; background: rgba(74, 2, 36, 0.8); backdrop-filter: blur(6px); z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .loader-overlay.show { display: flex; }
+    .circle-loader { position: relative; width: 88px; height: 88px; }
+    .circle-loader svg { transform: rotate(-90deg); width: 88px; height: 88px; }
+    .circle-loader circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+    .circle-bg { stroke: rgba(255, 255, 255, 0.22); }
+    .circle-progress { stroke: var(--yellow); stroke-dasharray: 226.2; stroke-dashoffset: 226.2; transition: stroke-dashoffset 0.12s linear; }
+    .loader-percent { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 18px; color: var(--yellow); }
+    .loader-text { color: var(--white); font-size: 13.5px; font-weight: 700; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Circular Loader -->
+  <div class="loader-overlay" id="loader-overlay">
+    <div class="circle-loader">
+      <svg viewBox="0 0 88 88">
+        <circle class="circle-bg" cx="44" cy="44" r="36"></circle>
+        <circle class="circle-progress" id="loader-circle" cx="44" cy="44" r="36"></circle>
+      </svg>
+      <div class="loader-percent" id="loader-percent">0%</div>
+    </div>
+    <div class="loader-text" id="loader-text">Memuat data booth...</div>
+  </div>
+
+  <!-- ================= LOGIN STAF BOOTH ================= -->
+  <section class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="login-badge">Panel Staf Booth • IJFF 2026</div>
+      <h1>Admin JP SMART SIM</h1>
+      <p>Masuk untuk scan QR voucher & ACC penyerahan SIM Card 50GB gratis.</p>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="staff-name">Nama Staf Bertugas</label>
+          <input type="text" id="staff-name" placeholder="Contoh: Ainul / Kim / Slamet" required />
+        </div>
+        <div class="field">
+          <label for="staff-pin">PIN Admin Booth</label>
+          <input type="password" id="staff-pin" inputmode="numeric" placeholder="Masukkan PIN (default: 2026)" required />
+        </div>
+        <div class="login-err" id="login-err">PIN salah atau gagal terhubung!</div>
+        <button type="submit" class="btn btn-magenta" style="margin-top: 6px;">🔓 Masuk Dashboard Booth</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD UTAMA ================= -->
+  <div class="app-shell hidden" id="dashboard-screen">
+    <header class="admin-header">
+      <div class="header-top">
+        <div class="header-brand">
+          <h2>📶 Booth JP SMART</h2>
+          <small id="active-staff-label">Staf: -</small>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-sync" type="button">🔄 Sync</button>
+          <button class="icon-btn" id="btn-logout" type="button">Keluar</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong id="stat-remaining">200</strong>
+          <span>Sisa Kuota</span>
+        </div>
+        <div class="stat-box stat-white">
+          <strong id="stat-redeemed">0</strong>
+          <span>Sudah ACC</span>
+        </div>
+        <div class="stat-box stat-white">
+          <strong id="stat-claims">0</strong>
+          <span>Total Klaim</span>
+        </div>
+      </div>
+
+      <div class="quota-bar-wrap"><div class="quota-bar-fill" id="quota-bar-fill"></div></div>
+      <div class="quota-label">
+        <span>Kuota 200 SIM Card Gratis</span>
+        <span id="quota-pct">0% terpakai</span>
+      </div>
+    </header>
+
+    <div class="content-pad">
+      <div class="demo-banner" id="demo-banner">
+        🧪 <strong>Mode Demo Aktif:</strong> Tempel URL Apps Script di <code>CONFIG.SCRIPT_URL</code> agar terhubung live ke Google Sheets.
+      </div>
+
+      <!-- SCANNER QR CARD -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>📷 Scan QR Voucher Pengunjung</span>
+        </div>
+
+        <div id="qr-reader-container">
+          <div id="qr-reader"></div>
+        </div>
+
+        <button class="btn btn-yellow" id="btn-toggle-scan" type="button">
+          📷 Mulai Scan QR Kamera HP
+        </button>
+
+        <!-- Cadangan Input Manual -->
+        <div class="manual-row">
+          <input type="text" id="manual-code" placeholder="Ketik kode (mis: JPS-XXXXX)" />
+          <button class="btn btn-magenta" id="btn-manual-check" type="button">Cek</button>
+        </div>
+      </div>
+
+      <!-- DAFTAR VOUCHER -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>📋 Data Pengklaim</span>
+          <small id="list-count-badge" style="font-size: 12px; color: var(--text-muted);">0 data</small>
+        </div>
+
+        <input type="search" id="search-input" class="search-input" placeholder="🔍 Cari nama, nomor WA, atau kode voucher..." />
+
+        <div class="filter-pills">
+          <button class="pill-btn active" data-filter="all" type="button">Semua</button>
+          <button class="pill-btn" data-filter="pending" type="button">Belum ACC</button>
+          <button class="pill-btn" data-filter="done" type="button">Sudah ACC</button>
+        </div>
+
+        <div class="voucher-list" id="voucher-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI ACC ================= -->
+  <div class="modal-backdrop" id="verify-modal">
+    <div class="modal-sheet">
+      <div class="modal-status-banner valid" id="modal-banner">
+        <div class="m-emoji" id="modal-emoji">✅</div>
+        <h3 id="modal-title">Voucher Valid!</h3>
+        <p id="modal-subtitle">Siap di-ACC & diserahkan SIM Card 50GB gratis.</p>
+      </div>
+
+      <div class="modal-details" id="modal-details">
+        <div class="modal-row"><span>Kode Voucher</span><strong id="m-code">-</strong></div>
+        <div class="modal-row"><span>Nama</span><strong id="m-nama">-</strong></div>
+        <div class="modal-row"><span>WhatsApp</span><strong id="m-wa">-</strong></div>
+        <div class="modal-row"><span>Status</span><strong id="m-status">-</strong></div>
+        <div class="modal-row hidden" id="m-acc-info-row"><span>Di-ACC Oleh</span><strong id="m-acc-info">-</strong></div>
+      </div>
+
+      <button class="btn btn-green" id="btn-confirm-acc" type="button" style="margin-bottom: 10px;">
+        ✅ ACC & Serahkan SIM Card
+      </button>
+      <button class="btn btn-soft" id="btn-close-modal" type="button" style="box-shadow: none;">
+        Tutup / Scan Berikutnya
+      </button>
+    </div>
+  </div>
+
+  <!-- HTML5 QR Code Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI ADMIN DASHBOARD
+    // =========================================================================
+    const CONFIG = {
+      // Samakan persis dengan URL Web App Google Apps Script di index.html
+      SCRIPT_URL: "https://script.google.com/macros/s/AKfycby63h3yHxPiYYcCnnwpeG_Ck_FpU_77gkiB9MuTP41F_uR2ygCwdhXdnmF7s-i0-qXQGg/exec",
+      DEMO_PIN: "2026",
+      QUOTA_LIMIT: 200
+    };
+
+    const isDemoMode = () => !CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.includes("PASTE_URL");
+
+    // Data dummy khusus jika dibuka dalam Mode Demo (sebelum pasang Apps Script)
+    let demoData = [
+      { voucher: "JPS-7K9P2", nama: "Rizky Pratama", whatsapp: "081234567890", timestamp: "12/12/2026 10:15", status: "Belum Diambil", redeemedAt: "-", staffName: "" },
+      { voucher: "JPS-4M2X8", nama: "Siti Rahma", whatsapp: "+818012345678", timestamp: "12/12/2026 10:20", status: "Sudah Diambil", redeemedAt: "12/12/2026 10:25", staffName: "Ainul" }
+    ];
+
+    let session = { pin: "", staffName: "" };
+    let allItems = [];
+    let activeFilter = "all";
+    let pendingVerifyCode = null;
+    let html5QrCode = null;
+    let isScanning = false;
+
+    // Circular Loader Helper
+    const loaderOverlay = document.getElementById("loader-overlay");
+    const loaderCircle = document.getElementById("loader-circle");
+    const loaderPercent = document.getElementById("loader-percent");
+    const loaderText = document.getElementById("loader-text");
+    let loaderTimer = null;
+
+    function showLoader(msg) {
+      let pct = 15;
+      loaderText.textContent = msg || "Memproses...";
+      loaderOverlay.classList.add("show");
+      updateLoader(pct);
+      clearInterval(loaderTimer);
+      loaderTimer = setInterval(() => {
+        if (pct < 88) { pct += 9; updateLoader(pct); }
+      }, 90);
+    }
+    function updateLoader(pct) {
+      loaderCircle.style.strokeDashoffset = 226.2 - (Math.min(100, pct) / 100) * 226.2;
+      loaderPercent.textContent = `${Math.round(pct)}%`;
+    }
+    function hideLoader() {
+      clearInterval(loaderTimer);
+      updateLoader(100);
+      setTimeout(() => loaderOverlay.classList.remove("show"), 180);
+    }
+
+    // API Helper
+    async function callApi(payload) {
+      if (isDemoMode()) {
+        await new Promise(r => setTimeout(r, 350));
+        if (payload.pin !== CONFIG.DEMO_PIN) return { status: "unauthorized" };
+
+        if (payload.action === "admin_list") {
+          const redeemed = demoData.filter(x => x.status === "Sudah Diambil").length;
+          return { status: "success", quotaLimit: CONFIG.QUOTA_LIMIT, totalClaims: demoData.length, totalRedeemed: redeemed, remainingQuota: CONFIG.QUOTA_LIMIT - redeemed, items: demoData };
+        }
+        if (payload.action === "admin_lookup") {
+          const found = demoData.find(x => x.voucher.toUpperCase() === payload.voucher.toUpperCase());
+          return found ? { status: "found", expired: false, item: found } : { status: "not_found", voucher: payload.voucher };
+        }
+        if (payload.action === "admin_redeem") {
+          const found = demoData.find(x => x.voucher.toUpperCase() === payload.voucher.toUpperCase());
+          if (!found) return { status: "not_found" };
+          if (found.status === "Sudah Diambil") return { status: "already_redeemed", item: found };
+          found.status = "Sudah Diambil";
+          found.redeemedAt = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          found.staffName = payload.staffName;
+          const redeemed = demoData.filter(x => x.status === "Sudah Diambil").length;
+          return { status: "redeemed", quotaLimit: CONFIG.QUOTA_LIMIT, totalClaims: demoData.length, totalRedeemed: redeemed, remainingQuota: CONFIG.QUOTA_LIMIT - redeemed, items: demoData, redeemedItem: found };
+        }
+      }
+
+      const res = await fetch(CONFIG.SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    // LOGIN
+    document.getElementById("login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const staffName = document.getElementById("staff-name").value.trim();
+      const pin = document.getElementById("staff-pin").value.trim();
+      const errEl = document.getElementById("login-err");
+      errEl.style.display = "none";
+
+      if (!staffName || !pin) return;
+      showLoader("Memverifikasi PIN Staf...");
+
+      try {
+        const res = await callApi({ action: "admin_list", pin });
+        hideLoader();
+
+        if (res.status === "unauthorized") {
+          errEl.textContent = "PIN Admin salah. Cek kembali PIN di Code.gs.";
+          errEl.style.display = "block";
+          return;
+        }
+        if (res.status === "success") {
+          session = { pin, staffName };
+          localStorage.setItem("jpsmart_admin_session", JSON.stringify(session));
+          openDashboard(res);
+        } else {
+          errEl.textContent = res.message || "Gagal memuat data.";
+          errEl.style.display = "block";
+        }
+      } catch (err) {
+        hideLoader();
+        errEl.textContent = "Koneksi gagal. Pastikan URL Apps Script sudah benar.";
+        errEl.style.display = "block";
+      }
+    });
+
+    function openDashboard(data) {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("dashboard-screen").classList.remove("hidden");
+      document.getElementById("active-staff-label").textContent = `Staf bertugas: ${session.staffName}`;
+      document.getElementById("demo-banner").style.display = isDemoMode() ? "block" : "none";
+      updateDashboardUI(data);
+    }
+
+    function updateDashboardUI(data) {
+      const limit = data.quotaLimit || CONFIG.QUOTA_LIMIT;
+      const redeemed = data.totalRedeemed || 0;
+      const claims = data.totalClaims || 0;
+      const remaining = Math.max(0, limit - redeemed);
+      const pct = Math.min(100, Math.round((redeemed / limit) * 100));
+
+      document.getElementById("stat-remaining").textContent = remaining;
+      document.getElementById("stat-redeemed").textContent = redeemed;
+      document.getElementById("stat-claims").textContent = claims;
+      document.getElementById("quota-bar-fill").style.width = `${pct}%`;
+      document.getElementById("quota-pct").textContent = `${pct}% terpakai (${redeemed}/${limit})`;
+
+      allItems = data.items || [];
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        const isDone = item.status === "Sudah Diambil";
+        if (activeFilter === "pending" && isDone) return false;
+        if (activeFilter === "done" && !isDone) return false;
+        if (!q) return true;
+        return (
+          (item.nama || "").toLowerCase().includes(q) ||
+          (item.whatsapp || "").toLowerCase().includes(q) ||
+          (item.voucher || "").toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById("list-count-badge").textContent = `${filtered.length} data`;
+      const container = document.getElementById("voucher-list");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding: 24px 10px; color: var(--text-muted); font-size: 13px;">Belum ada data voucher yang cocok.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const done = item.status === "Sudah Diambil";
+        return `
+          <div class="v-item ${done ? "is-done" : ""}">
+            <div>
+              <div class="v-code">${escapeHtml(item.voucher)}</div>
+              <div class="v-name">${escapeHtml(item.nama)}</div>
+              <div class="v-meta">📱 ${escapeHtml(item.whatsapp)} • 🕒 ${escapeHtml(item.timestamp)}</div>
+              ${done ? `<div class="v-meta" style="color:var(--green);font-weight:700;">✓ ACC oleh ${escapeHtml(item.staffName || "-")} (${escapeHtml(item.redeemedAt)})</div>` : ""}
+            </div>
+            <div style="text-align:right;">
+              <span class="badge-status ${done ? "badge-done" : "badge-pending"}">${done ? "Sudah ACC" : "Belum ACC"}</span>
+              ${!done ? `<div><button class="btn-mini-acc" onclick="lookupVoucher('${escapeHtml(item.voucher)}')">Cek & ACC</button></div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return (str || "").toString().replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // QR CAMERA SCANNER
+    const btnToggleScan = document.getElementById("btn-toggle-scan");
+    const readerWrap = document.getElementById("qr-reader-container");
+
+    async function startScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        alert("Library kamera belum termuat. Cek koneksi internet atau pakai input manual.");
+        return;
+      }
+      readerWrap.style.display = "block";
+      btnToggleScan.textContent = "⏹️ Matikan Kamera Scanner";
+      btnToggleScan.classList.remove("btn-yellow");
+      btnToggleScan.classList.add("btn-soft");
+
+      try {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        isScanning = true;
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async decodedText => {
+            const cleanCode = decodedText.trim().toUpperCase();
+            if (navigator.vibrate) navigator.vibrate(100);
+            await stopScanner();
+            lookupVoucher(cleanCode);
+          },
+          () => {}
+        );
+      } catch (err) {
+        isScanning = false;
+        readerWrap.style.display = "none";
+        resetScanBtn();
+        alert("Tidak bisa membuka kamera HP. Pastikan halaman dibuka lewat HTTPS (GitHub Pages) & izin kamera diaktifkan.");
+      }
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && isScanning) {
+        try { await html5QrCode.stop(); await html5QrCode.clear(); } catch {}
+      }
+      isScanning = false;
+      readerWrap.style.display = "none";
+      resetScanBtn();
+    }
+
+    function resetScanBtn() {
+      btnToggleScan.textContent = "📷 Mulai Scan QR Kamera HP";
+      btnToggleScan.classList.add("btn-yellow");
+      btnToggleScan.classList.remove("btn-soft");
+    }
+
+    btnToggleScan.addEventListener("click", () => {
+      if (isScanning) stopScanner();
+      else startScanner();
+    });
+
+    // MANUAL CHECK
+    document.getElementById("btn-manual-check").addEventListener("click", () => {
+      const code = document.getElementById("manual-code").value.trim().toUpperCase();
+      if (!code) return;
+      lookupVoucher(code);
+    });
+    document.getElementById("manual-code").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("btn-manual-check").click(); }
+    });
+
+    // LOOKUP & MODAL VERIFIKASI
+    window.lookupVoucher = async function(code) {
+      const clean = (code || "").trim().toUpperCase();
+      if (!clean) return;
+      showLoader(`Mengecek kode ${clean}...`);
+
+      try {
+        const res = await callApi({ action: "admin_lookup", pin: session.pin, voucher: clean });
+        hideLoader();
+        openVerifyModal(res, clean);
+      } catch {
+        hideLoader();
+        alert("Gagal mengecek voucher. Cek koneksi internet.");
+      }
+    };
+
+    function openVerifyModal(res, rawCode) {
+      const modal = document.getElementById("verify-modal");
+      const banner = document.getElementById("modal-banner");
+      const emoji = document.getElementById("modal-emoji");
+      const title = document.getElementById("modal-title");
+      const sub = document.getElementById("modal-subtitle");
+      const details = document.getElementById("modal-details");
+      const btnAcc = document.getElementById("btn-confirm-acc");
+      const accRow = document.getElementById("m-acc-info-row");
+
+      banner.className = "modal-status-banner";
+      accRow.classList.add("hidden");
+      pendingVerifyCode = null;
+
+      if (res.status === "not_found") {
+        banner.classList.add("invalid");
+        emoji.textContent = "❌";
+        title.textContent = "Kode Tidak Ditemukan";
+        sub.textContent = `Kode "${rawCode}" tidak terdaftar di database JP Smart.`;
+        details.classList.add("hidden");
+        btnAcc.classList.add("hidden");
+      } else if (res.status === "found") {
+        const item = res.item;
+        details.classList.remove("hidden");
+        document.getElementById("m-code").textContent = item.voucher;
+        document.getElementById("m-nama").textContent = item.nama;
+        document.getElementById("m-wa").textContent = item.whatsapp;
+        document.getElementById("m-status").textContent = item.status;
+
+        if (item.status === "Sudah Diambil") {
+          banner.classList.add("used");
+          emoji.textContent = "⚠️";
+          title.textContent = "Voucher Sudah Dipakai!";
+          sub.textContent = "SIM Card untuk kode ini sudah pernah diserahkan sebelumnya.";
+          accRow.classList.remove("hidden");
+          document.getElementById("m-acc-info").textContent = `${item.staffName || "-"} (${item.redeemedAt})`;
+          btnAcc.classList.add("hidden");
+        } else if (res.expired) {
+          banner.classList.add("invalid");
+          emoji.textContent = "⌛";
+          title.textContent = "Voucher Kedaluwarsa";
+          sub.textContent = "Masa berlaku promo sudah lewat 13 Desember 2026.";
+          btnAcc.classList.add("hidden");
+        } else {
+          banner.classList.add("valid");
+          emoji.textContent = "✅";
+          title.textContent = "Voucher Valid & Siap ACC!";
+          sub.textContent = "Cocokkan nama pengunjung lalu klik ACC untuk serahkan SIM Card.";
+          btnAcc.classList.remove("hidden");
+          pendingVerifyCode = item.voucher;
+        }
+      }
+
+      modal.classList.add("show");
+    }
+
+    // EKSEKUSI ACC
+    document.getElementById("btn-confirm-acc").addEventListener("click", async () => {
+      if (!pendingVerifyCode) return;
+      showLoader("Menyimpan ACC ke Google Sheets...");
+
+      try {
+        const res = await callApi({
+          action: "admin_redeem",
+          pin: session.pin,
+          voucher: pendingVerifyCode,
+          staffName: session.staffName
+        });
+        hideLoader();
+
+        if (res.status === "redeemed") {
+          updateDashboardUI(res);
+          document.getElementById("manual-code").value = "";
+          const banner = document.getElementById("modal-banner");
+          banner.className = "modal-status-banner valid";
+          document.getElementById("modal-emoji").textContent = "🎉";
+          document.getElementById("modal-title").textContent = "BERHASIL DI-ACC!";
+          document.getElementById("modal-subtitle").textContent = `Data tercatat atas nama staf ${session.staffName}. Silakan serahkan SIM Card!`;
+          document.getElementById("m-status").textContent = "Sudah Diambil";
+          document.getElementById("btn-confirm-acc").classList.add("hidden");
+          pendingVerifyCode = null;
+        } else if (res.status === "already_redeemed") {
+          openVerifyModal({ status: "found", item: res.item }, pendingVerifyCode);
+        } else {
+          alert(res.message || "Gagal ACC voucher.");
+        }
+      } catch {
+        hideLoader();
+        alert("Koneksi gagal saat menyimpan ACC.");
+      }
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("verify-modal").classList.remove("show");
+    });
+
+    // SYNC, FILTER, SEARCH, LOGOUT
+    document.getElementById("btn-sync").addEventListener("click", async () => {
+      showLoader("Sinkronisasi Google Sheets...");
+      try {
+        const res = await callApi({ action: "admin_list", pin: session.pin });
+        hideLoader();
+        if (res.status === "success") updateDashboardUI(res);
+      } catch { hideLoader(); }
+    });
+
+    document.querySelectorAll(".pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderList();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderList);
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await stopScanner();
+      localStorage.removeItem("jpsmart_admin_session");
+      location.reload();
+    });
+
+    // Auto-login jika sesi staf masih tersimpan
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("jpsmart_admin_session") || "null");
+        if (saved && saved.pin && saved.staffName) {
+          session = saved;
+          showLoader("Memuat sesi booth...");
+          const res = await callApi({ action: "admin_list", pin: session.pin });
+          hideLoader();
+          if (res.status === "success") openDashboard(res);
+        }
+      } catch { hideLoader(); }
+    });
+  </script>
+</body>
+</html>
