@@ -485,6 +485,8 @@
       TIKTOK_USERNAME: "jpsmartsim",
       TIKTOK_PROFILE_URL: "https://www.tiktok.com/@jpsmartsim",
       STORAGE_KEY_VOUCHER: "jpsmart_ijff2026_voucher_v1",
+      INSTANT_WIN_CHANCE: 0.5,
+      STORAGE_KEY_ROLL: "jpsmart_ijff2026_initial_roll_v1",
       STORAGE_KEY_DEVICE: "jpsmart_ijff2026_device_id"
     };
 
@@ -529,6 +531,33 @@
     const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*?";
     const TEASER_PHRASES = ["Mengacak keberuntunganmu...", "Tunggu sebentar... hampir dapat!", "Sedang mengecek kuota 50GB...", "Waaah... bentar lagi nih!!"];
 
+    function applyWinState(isInstant = false) {
+      mainHeadline.textContent = TARGET_WIN_TEXT;
+      mainHeadline.classList.add("is-winner");
+      stageCard.classList.remove("scrambling");
+      stageCard.classList.add("won");
+      statusEmoji.textContent = "🎉";
+      statusEmoji.classList.add("bounce");
+      subCaption.innerHTML = isInstant
+        ? "Wah, hoki banget! Kamu langsung dapat <strong>Gratis Internet 2 Bulan (hingga 50GB/bln)</strong>. Yuk langsung ambil di booth!"
+        : "Yeay! Kamu berhak dapat <strong>Gratis Internet 2 Bulan (hingga 50GB/bln)</strong>. Yuk langsung ambil di booth!";
+      document.getElementById("wrap-try-btn").classList.add("hidden");
+      document.getElementById("wrap-claim-btn").classList.remove("hidden");
+      localStorage.setItem(CONFIG.STORAGE_KEY_ROLL, "instant_win");
+      setTimeout(launchConfetti, 250);
+    }
+
+    function initInitialLuck() {
+      let roll = localStorage.getItem(CONFIG.STORAGE_KEY_ROLL);
+      if (!roll) {
+        roll = Math.random() < CONFIG.INSTANT_WIN_CHANCE ? "instant_win" : "try_again";
+        localStorage.setItem(CONFIG.STORAGE_KEY_ROLL, roll);
+      }
+      if (roll === "instant_win") {
+        applyWinState(true);
+      }
+    }
+
     btnTry.addEventListener("click", () => {
       btnTry.disabled = true;
       stageCard.classList.add("scrambling");
@@ -560,16 +589,7 @@
 
         if (frame >= totalFrames) {
           clearInterval(interval);
-          mainHeadline.textContent = TARGET_WIN_TEXT;
-          mainHeadline.classList.add("is-winner");
-          stageCard.classList.remove("scrambling");
-          stageCard.classList.add("won");
-          statusEmoji.textContent = "🎉";
-          statusEmoji.classList.add("bounce");
-          subCaption.innerHTML = "Yeay! Kamu berhak dapat <strong>Gratis Internet 2 Bulan (hingga 50GB/bln)</strong>. Yuk langsung ambil di booth!";
-          document.getElementById("wrap-try-btn").classList.add("hidden");
-          document.getElementById("wrap-claim-btn").classList.remove("hidden");
-          launchConfetti();
+          applyWinState(false);
         }
       }, 75);
     });
@@ -871,7 +891,12 @@
     window.addEventListener("DOMContentLoaded", () => {
       getOrCreateDeviceId();
       const saved = getSavedVoucher();
-      if (saved && saved.voucher) { renderVoucherTicket(saved, true); goToStep(4); }
+      if (saved && saved.voucher) {
+        renderVoucherTicket(saved, true);
+        goToStep(4);
+      } else {
+        initInitialLuck();
+      }
     });
   </script>
 </body>
