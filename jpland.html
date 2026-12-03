@@ -160,6 +160,14 @@
       margin-bottom: 11px;
       text-align: left;
     }
+    .booth-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
     .booth-detail-badge {
       display: inline-block;
       background: var(--pink-main);
@@ -167,9 +175,42 @@
       font-family: 'Montserrat', sans-serif;
       font-weight: 900;
       font-size: 11.5px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 99px;
-      margin-bottom: 5px;
+    }
+    .btn-hint-booth {
+      border: none;
+      border-radius: 99px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, #00DA78 0%, #00A859 100%);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 11.5px;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 #00753D, 0 0 0 0 rgba(0, 204, 110, 0.7);
+      animation: hintPulseShake 1.8s infinite;
+      transition: transform 0.14s ease;
+    }
+    .btn-hint-booth:active {
+      transform: translateY(2px) scale(0.96);
+    }
+    @keyframes hintPulseShake {
+      0%, 100% {
+        transform: translateX(0) rotate(0deg);
+        box-shadow: 0 3px 0 #00753D, 0 0 0 0 rgba(0, 204, 110, 0.72);
+      }
+      12% { transform: translateX(-2px) rotate(-2.5deg); }
+      24% { transform: translateX(2px) rotate(2.5deg); }
+      36% { transform: translateX(-1.5px) rotate(-1.5deg); }
+      48% {
+        transform: translateX(0) rotate(0deg);
+        box-shadow: 0 3px 0 #00753D, 0 0 0 11px rgba(0, 204, 110, 0);
+      }
     }
     .booth-detail-landmark {
       font-size: 12.5px;
@@ -392,6 +433,80 @@
       padding: 4px 10px;
     }
 
+    /* Popup Hint Gambar Booth */
+    .hint-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      color: var(--text-dark);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2.5px solid #00D977;
+      box-shadow: 0 22px 52px rgba(42, 0, 20, 0.55);
+      animation: popModalIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .hint-header {
+      background: linear-gradient(135deg, #00B862 0%, #008244 100%);
+      padding: 15px 18px 14px;
+      text-align: center;
+      color: var(--white);
+    }
+    .hint-badge {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+    .hint-header h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1.25;
+      color: var(--white);
+    }
+    .hint-body {
+      padding: 16px 18px 20px;
+      text-align: center;
+    }
+    .hint-img-frame {
+      background: #F9EFF4;
+      border: 2px solid #F3CFE0;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 13px;
+      box-shadow: 0 6px 18px rgba(74, 5, 38, 0.12);
+    }
+    .hint-img-frame img {
+      display: block;
+      width: 100%;
+      max-height: 46dvh;
+      object-fit: contain;
+      background: #FFFFFF;
+    }
+    .hint-caption {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      line-height: 1.45;
+      margin-bottom: 15px;
+    }
+    .btn-green-cta {
+      background: linear-gradient(180deg, #00DA78 0%, #00A859 100%);
+      color: var(--white);
+      box-shadow: 0 5px 0 #00753D, 0 10px 20px rgba(0, 117, 61, 0.28);
+    }
+    .btn-green-cta:active {
+      box-shadow: 0 2px 0 #00753D;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -428,6 +543,27 @@
         </p>
         <button type="button" class="btn btn-yellow btn-pulse" id="btn-close-reminder">
           🚀 Lanjut OTW ke Booth
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Hint Tanda Booth (Muncul 10 Detik Setelah Reminder Ditutup) -->
+  <div class="reminder-backdrop" id="booth-hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="hint-modal">
+      <div class="hint-header">
+        <span class="hint-badge">💡 Petunjuk Lokasi Booth</span>
+        <h3 id="hint-title">Biar Nggak Nyasar!</h3>
+      </div>
+      <div class="hint-body">
+        <div class="hint-img-frame">
+          <img id="hint-banner-img" src="https://marketingexata.github.io/pagejpsmart/bannera.png" alt="Tanda Booth JP Smart SIM" loading="eager" />
+        </div>
+        <p class="hint-caption">
+          Cari booth yang ada tanda seperti ini ya! 👇
+        </p>
+        <button type="button" class="btn btn-green-cta" id="btn-close-hint">
+          👀 Oke, Lanjut Cari Booth
         </button>
       </div>
     </div>
@@ -481,7 +617,12 @@
 
         <!-- Detail Nomor Booth & Patokan (Otomatis Update dari lokasi.html) -->
         <div class="booth-detail-card" id="booth-detail-card">
-          <div class="booth-detail-badge" id="booth-number-display">📍 Booth JP Smart SIM</div>
+          <div class="booth-detail-top">
+            <div class="booth-detail-badge" id="booth-number-display">📍 Booth JP Smart SIM</div>
+            <button type="button" class="btn-hint-booth hidden" id="btn-open-hint">
+              💡 Hint Booth
+            </button>
+          </div>
           <div class="booth-detail-landmark" id="booth-landmark-display">📌 Area Event IJFF 2026, Shiokaze Park, Odaiba</div>
         </div>
 
@@ -644,7 +785,10 @@
       STORAGE_KEY_VOUCHER: "jpsmart_ijff2026_voucher_v1",
       INSTANT_WIN_CHANCE: 0.5,
       STORAGE_KEY_ROLL: "jpsmart_ijff2026_initial_roll_v1",
+      HINT_IMAGE_URL: "https://marketingexata.github.io/pagejpsmart/bannera.png",
+      HINT_DELAY_MS: 10000,
       STORAGE_KEY_MAP_REMINDER: "jpsmart_ijff2026_map_reminder_seen_v1",
+      STORAGE_KEY_MAP_HINT: "jpsmart_ijff2026_map_hint_seen_v1",
       STORAGE_KEY_DEVICE: "jpsmart_ijff2026_device_id"
     };
 
@@ -667,26 +811,85 @@
     }
 
     let mapReminderTimer = null;
+    let boothHintTimer = null;
+
+    const elReminderModal = document.getElementById("map-reminder-modal");
+    const elHintModal = document.getElementById("booth-hint-modal");
+    const elBtnOpenHint = document.getElementById("btn-open-hint");
+
+    function showHintButton() {
+      if (elBtnOpenHint) elBtnOpenHint.classList.remove("hidden");
+    }
+
+    function openBoothHintModal() {
+      const hintImg = document.getElementById("hint-banner-img");
+      if (hintImg && CONFIG.HINT_IMAGE_URL) hintImg.src = CONFIG.HINT_IMAGE_URL;
+      elHintModal.classList.add("show");
+    }
+
+    function scheduleBoothHintAfterReminder() {
+      if (localStorage.getItem(CONFIG.STORAGE_KEY_MAP_HINT) === "1") {
+        showHintButton();
+        return;
+      }
+      // Preload gambar hint agar tampil instan saat timer 10 detik selesai
+      if (CONFIG.HINT_IMAGE_URL) {
+        const preloadImg = new Image();
+        preloadImg.src = CONFIG.HINT_IMAGE_URL;
+      }
+      clearTimeout(boothHintTimer);
+      boothHintTimer = setTimeout(() => {
+        const step2Active = document.getElementById("step-2").classList.contains("active");
+        if (step2Active && localStorage.getItem(CONFIG.STORAGE_KEY_MAP_HINT) !== "1") {
+          openBoothHintModal();
+          localStorage.setItem(CONFIG.STORAGE_KEY_MAP_HINT, "1");
+        }
+      }, CONFIG.HINT_DELAY_MS);
+    }
 
     function scheduleMapReminderOnce() {
-      if (localStorage.getItem(CONFIG.STORAGE_KEY_MAP_REMINDER) === "1") return;
+      const reminderSeen = localStorage.getItem(CONFIG.STORAGE_KEY_MAP_REMINDER) === "1";
+      const hintSeen = localStorage.getItem(CONFIG.STORAGE_KEY_MAP_HINT) === "1";
+
+      if (hintSeen) {
+        showHintButton();
+        return;
+      }
+      if (reminderSeen) {
+        scheduleBoothHintAfterReminder();
+        return;
+      }
+
       clearTimeout(mapReminderTimer);
       mapReminderTimer = setTimeout(() => {
         const step2Active = document.getElementById("step-2").classList.contains("active");
         if (step2Active && localStorage.getItem(CONFIG.STORAGE_KEY_MAP_REMINDER) !== "1") {
-          document.getElementById("map-reminder-modal").classList.add("show");
+          elReminderModal.classList.add("show");
           localStorage.setItem(CONFIG.STORAGE_KEY_MAP_REMINDER, "1");
         }
       }, 3000);
     }
 
     document.getElementById("btn-close-reminder").addEventListener("click", () => {
-      document.getElementById("map-reminder-modal").classList.remove("show");
+      elReminderModal.classList.remove("show");
+      scheduleBoothHintAfterReminder();
+    });
+
+    document.getElementById("btn-close-hint").addEventListener("click", () => {
+      elHintModal.classList.remove("show");
+      localStorage.setItem(CONFIG.STORAGE_KEY_MAP_HINT, "1");
+      showHintButton();
+    });
+
+    elBtnOpenHint.addEventListener("click", () => {
+      openBoothHintModal();
     });
 
     function goToStep(stepNum) {
       clearTimeout(mapReminderTimer);
-      document.getElementById("map-reminder-modal").classList.remove("show");
+      clearTimeout(boothHintTimer);
+      elReminderModal.classList.remove("show");
+      elHintModal.classList.remove("show");
       document.querySelectorAll(".step-section").forEach((sec, idx) => sec.classList.toggle("active", idx + 1 === stepNum));
       document.querySelectorAll(".step-dot").forEach((dot, idx) => {
         dot.classList.remove("active", "done");
