@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Atur Lokasi Booth — JP SMART SIM × IJFF 2026</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --pink-dark: #7A033C;
+      --pink-main: #C8085F;
+      --pink-bright: #EC1075;
+      --pink-soft: #FDF0F6;
+      --yellow: #FFE01B;
+      --white: #FFFFFF;
+      --text-dark: #4A0526;
+      --text-muted: #7B5869;
+      --green: #00A859;
+      --green-bg: #E6F9F0;
+      --danger: #D90429;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #EC1075 0%, #B80656 45%, #6D0235 100%);
+      min-height: 100dvh;
+      color: var(--white);
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand-jp {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 14.5px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 22px;
+      background: var(--white);
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    .brand-icon span { width: 10px; height: 10px; background: #E10B3C; border-radius: 50%; }
+
+    .badge-tool {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+    }
+
+    .main-card {
+      background: var(--white);
+      color: var(--text-dark);
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 18px 42px rgba(68, 0, 32, 0.42);
+    }
+
+    .card-head { margin-bottom: 14px; }
+    .card-head h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 19px;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+    }
+    .card-head p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* Last Saved Status Pill */
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--pink-soft);
+      border: 1px solid #F3CBE0;
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--pink-dark);
+      font-weight: 700;
+    }
+    .sync-pill button {
+      background: var(--white);
+      color: var(--pink-main);
+      border: 1.5px solid #ECC0D6;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Map Picker */
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2.5px solid #F3CBE0;
+      background: #F9EFF4;
+      margin-bottom: 10px;
+    }
+    #picker-map { width: 100%; height: 100%; z-index: 1; }
+
+    .map-tip {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      background: rgba(74, 5, 38, 0.88);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .pin-booth {
+      background: var(--pink-main);
+      color: var(--white);
+      border: 3px solid var(--yellow);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 5px 16px rgba(200, 8, 95, 0.65);
+    }
+
+    /* GPS Adjust Button */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(2px) scale(0.985); }
+
+    .btn-gps {
+      background: linear-gradient(180deg, #EC1075 0%, #B80656 100%);
+      color: var(--white);
+      box-shadow: 0 5px 0 #750239;
+      margin-bottom: 10px;
+    }
+    .btn-gps:active { box-shadow: 0 2px 0 #750239; }
+
+    .btn-save {
+      background: linear-gradient(180deg, #FFF04D 0%, #FFD600 100%);
+      color: var(--text-dark);
+      box-shadow: 0 5px 0 #C48F00, 0 10px 20px rgba(0, 0, 0, 0.14);
+      font-size: 15px;
+      padding: 15px 16px;
+    }
+    .btn-save:active { box-shadow: 0 2px 0 #C48F00; }
+
+    .btn-soft {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 11px 14px;
+    }
+
+    /* Coordinates Grid */
+    .coords-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .coord-box {
+      background: #FAF3F7;
+      border: 1.5px solid #EED5E2;
+      border-radius: 13px;
+      padding: 8px 10px;
+    }
+    .coord-box label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .coord-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--pink-dark);
+      outline: none;
+    }
+
+    .gps-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pink-main);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Form Fields */
+    .form-group { margin-bottom: 13px; }
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid #EED2E0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--pink-main);
+      box-shadow: 0 0 0 4px rgba(200, 8, 95, 0.12);
+    }
+    .form-textarea { min-height: 86px; resize: vertical; line-height: 1.45; }
+
+    /* Preview Box (Seperti Tampilan di jpland2_2.html) */
+    .preview-box {
+      background: #FFF9E6;
+      border: 1.5px dashed #E5B200;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 15px;
+    }
+    .preview-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #8A5D00;
+      margin-bottom: 5px;
+    }
+    .preview-booth {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--pink-dark);
+    }
+    .preview-landmark {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #5C3D4B;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Feedback Banner */
+    .alert-box {
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .alert-success { background: var(--green-bg); border: 1.5px solid #8CE6B8; color: #056638; }
+    .alert-error { background: #FFEBEF; border: 1.5px solid #FFB3C1; color: var(--danger); }
+
+    .footer-note {
+      margin-top: auto;
+      padding-top: 16px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 600;
+    }
+
+    /* Circular Percentage Loader */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 2, 36, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .loader-overlay.show { display: flex; }
+    .circle-loader { position: relative; width: 92px; height: 92px; }
+    .circle-loader svg { transform: rotate(-90deg); width: 92px; height: 92px; }
+    .circle-loader circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+    .circle-bg { stroke: rgba(255, 255, 255, 0.22); }
+    .circle-progress { stroke: var(--yellow); stroke-dasharray: 238.76; stroke-dashoffset: 238.76; transition: stroke-dashoffset 0.12s linear; }
+    .loader-percent { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 19px; color: var(--yellow); }
+    .loader-text { font-size: 13.5px; font-weight: 700; color: var(--white); }
+  </style>
+</head>
+<body>
+
+  <!-- Circular Percentage Loader -->
+  <div class="loader-overlay" id="loader-overlay">
+    <div class="circle-loader">
+      <svg viewBox="0 0 92 92">
+        <circle class="circle-bg" cx="46" cy="46" r="38"></circle>
+        <circle class="circle-progress" id="loader-circle" cx="46" cy="46" r="38"></circle>
+      </svg>
+      <div class="loader-percent" id="loader-percent">0%</div>
+    </div>
+    <div class="loader-text" id="loader-text">Memuat lokasi booth...</div>
+  </div>
+
+  <main class="app-container">
+    <header class="top-bar">
+      <div class="brand-jp"><div class="brand-icon"><span></span></div>JP SMART SIM</div>
+      <div class="badge-tool">📍 Pengaturan Lokasi Booth</div>
+    </header>
+
+    <section class="main-card">
+      <div class="card-head">
+        <h1>Update Titik & Info Booth</h1>
+        <p>Geser pin di peta atau klik tombol GPS saat berdiri di booth. Perubahan langsung tampil otomatis di peta pengunjung.</p>
+      </div>
+
+      <div class="sync-pill">
+        <span id="last-updated-text">🕒 Update terakhir: memuat...</span>
+        <button type="button" id="btn-reload">🔄 Muat Ulang</button>
+      </div>
+
+      <!-- Peta Interaktif -->
+      <div class="map-wrapper">
+        <div class="map-tip">👆 Ketuk peta atau geser pin pink ke titik booth</div>
+        <div id="picker-map"></div>
+      </div>
+
+      <!-- Tombol Sesuaikan Titik Map via GPS HP -->
+      <button type="button" class="btn btn-gps" id="btn-use-gps">
+        🎯 Sesuaikan Titik Map (GPS Saya Sekarang)
+      </button>
+      <div class="gps-note" id="gps-note"></div>
+
+      <!-- Koordinat Editable -->
+      <div class="coords-grid">
+        <div class="coord-box">
+          <label for="input-lat">Latitude</label>
+          <input type="number" step="any" id="input-lat" value="35.623850" />
+        </div>
+        <div class="coord-box">
+          <label for="input-lng">Longitude</label>
+          <input type="number" step="any" id="input-lng" value="139.769520" />
+        </div>
+      </div>
+
+      <!-- Form Detail Nomor Booth & Patokan -->
+      <form id="location-form">
+        <div class="form-group">
+          <label class="form-label" for="input-booth-number">Nomor / Nama Booth</label>
+          <input
+            type="text"
+            id="input-booth-number"
+            class="form-input"
+            placeholder="Contoh: Booth B-12 (Area Tengah)"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-landmark">Patokan & Catatan Lokasi Booth</label>
+          <textarea
+            id="input-landmark"
+            class="form-textarea"
+            placeholder="Contoh: Di sebelah kiri panggung utama, dekat tenda makanan Indonesia & gapura masuk barat."
+            required
+          ></textarea>
+        </div>
+
+        <!-- Live Preview Tampilan di Layar Pengunjung -->
+        <div class="preview-box">
+          <div class="preview-eyebrow">👀 Preview di Layar Pengunjung (jpland2_2.html)</div>
+          <div class="preview-booth" id="preview-booth">Booth JP Smart SIM</div>
+          <div class="preview-landmark" id="preview-landmark">Patokan lokasi akan muncul di sini...</div>
+        </div>
+
+        <div class="alert-box alert-success" id="alert-success"></div>
+        <div class="alert-box alert-error" id="alert-error"></div>
+
+        <button type="submit" class="btn btn-save">
+          💾 Simpan & Update ke Peta Pengunjung
+        </button>
+
+        <a id="btn-test-gmaps" href="#" target="_blank" rel="noopener" class="btn btn-soft" style="margin-top: 10px;">
+          🗺️ Cek Titik Ini di Google Maps
+        </a>
+      </form>
+    </section>
+
+    <footer class="footer-note">
+      Sinkron otomatis dengan Google Sheets &amp; jpland2_2.html • IJFF 2026 Odaiba
+    </footer>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI — SUDAH TERSAMBUNG KE APPS SCRIPT YANG SAMA DENGAN jpland2_2.html
+    // =========================================================================
+    const CONFIG = {
+      SCRIPT_URL: "https://script.google.com/macros/s/AKfycby63h3yHxPiYYcCnnwpeG_Ck_FpU_77gkiB9MuTP41F_uR2ygCwdhXdnmF7s-i0-qXQGg/exec",
+      DEFAULT_LAT: 35.623850,
+      DEFAULT_LNG: 139.769520
+    };
+
+    const elLat = document.getElementById("input-lat");
+    const elLng = document.getElementById("input-lng");
+    const elBooth = document.getElementById("input-booth-number");
+    const elLandmark = document.getElementById("input-landmark");
+    const elPrevBooth = document.getElementById("preview-booth");
+    const elPrevLandmark = document.getElementById("preview-landmark");
+    const elLastUpdated = document.getElementById("last-updated-text");
+    const elGpsNote = document.getElementById("gps-note");
+    const elSuccess = document.getElementById("alert-success");
+    const elError = document.getElementById("alert-error");
+    const elTestGmaps = document.getElementById("btn-test-gmaps");
+
+    // Circular Percentage Loader
+    const loaderOverlay = document.getElementById("loader-overlay");
+    const loaderCircle = document.getElementById("loader-circle");
+    const loaderPercent = document.getElementById("loader-percent");
+    const loaderText = document.getElementById("loader-text");
+    const CIRCUM = 238.76;
+    let loaderTimer = null;
+
+    function showLoader(msg) {
+      let pct = 15;
+      loaderText.textContent = msg || "Memproses...";
+      loaderOverlay.classList.add("show");
+      setLoaderPct(pct);
+      clearInterval(loaderTimer);
+      loaderTimer = setInterval(() => {
+        if (pct < 88) { pct += 8; setLoaderPct(pct); }
+      }, 95);
+    }
+    function setLoaderPct(pct) {
+      const c = Math.min(100, Math.max(0, pct));
+      loaderCircle.style.strokeDashoffset = CIRCUM - (c / 100) * CIRCUM;
+      loaderPercent.textContent = `${Math.round(c)}%`;
+    }
+    function hideLoader() {
+      clearInterval(loaderTimer);
+      setLoaderPct(100);
+      setTimeout(() => loaderOverlay.classList.remove("show"), 180);
+    }
+
+    function hideAlerts() {
+      elSuccess.style.display = "none";
+      elError.style.display = "none";
+    }
+
+    function updatePreviewAndLinks() {
+      elPrevBooth.textContent = elBooth.value.trim() || "Booth JP Smart SIM";
+      elPrevLandmark.textContent = elLandmark.value.trim() || "Belum ada catatan patokan.";
+      const lat = parseFloat(elLat.value) || CONFIG.DEFAULT_LAT;
+      const lng = parseFloat(elLng.value) || CONFIG.DEFAULT_LNG;
+      elTestGmaps.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+    }
+
+    // =========================================================================
+    // PETA INTERAKTIF (DRAG PIN / TAP MAP)
+    // =========================================================================
+    const map = L.map("picker-map", { zoomControl: true }).setView([CONFIG.DEFAULT_LAT, CONFIG.DEFAULT_LNG], 17);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri"
+    }).addTo(map);
+
+    const boothIcon = L.divIcon({
+      className: "",
+      html: `<div class="pin-booth">📶</div>`,
+      iconSize: [38, 38],
+      iconAnchor: [19, 19]
+    });
+
+    const marker = L.marker([CONFIG.DEFAULT_LAT, CONFIG.DEFAULT_LNG], {
+      icon: boothIcon,
+      draggable: true
+    }).addTo(map);
+
+    function setPinPosition(lat, lng, centerMap = false) {
+      const fLat = Number(lat).toFixed(6);
+      const fLng = Number(lng).toFixed(6);
+      elLat.value = fLat;
+      elLng.value = fLng;
+      marker.setLatLng([fLat, fLng]);
+      if (centerMap) map.setView([fLat, fLng], Math.max(map.getZoom(), 18), { animate: true });
+      updatePreviewAndLinks();
+    }
+
+    marker.on("dragend", () => {
+      const pos = marker.getLatLng();
+      setPinPosition(pos.lat, pos.lng, false);
+      hideAlerts();
+    });
+
+    map.on("click", e => {
+      setPinPosition(e.latlng.lat, e.latlng.lng, false);
+      hideAlerts();
+    });
+
+    [elLat, elLng].forEach(inp => {
+      inp.addEventListener("change", () => {
+        const lat = parseFloat(elLat.value);
+        const lng = parseFloat(elLng.value);
+        if (!isNaN(lat) && !isNaN(lng)) setPinPosition(lat, lng, true);
+      });
+    });
+
+    [elBooth, elLandmark].forEach(inp => inp.addEventListener("input", updatePreviewAndLinks));
+
+    // =========================================================================
+    // TOMBOL SESUAIKAN TITIK MAP DARI GPS HP STAF
+    // =========================================================================
+    document.getElementById("btn-use-gps").addEventListener("click", () => {
+      hideAlerts();
+      if (!("geolocation" in navigator)) {
+        elError.textContent = "Browser HP tidak mendukung GPS. Silakan geser pin manual di peta.";
+        elError.style.display = "block";
+        return;
+      }
+
+      elGpsNote.style.display = "block";
+      elGpsNote.textContent = "📡 Mengambil titik GPS akurat dari HP kamu...";
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          setPinPosition(lat, lng, true);
+          elGpsNote.textContent = `✅ Titik GPS berhasil diambil (akurasi ±${acc} m). Cek posisi pin lalu klik Simpan!`;
+        },
+        () => {
+          elGpsNote.style.display = "none";
+          elError.textContent = "Izin GPS ditolak atau sinyal lemah. Pastikan buka via HTTPS (GitHub Pages) atau geser pin manual di peta.";
+          elError.style.display = "block";
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    // =========================================================================
+    // MUAT LOKASI SAAT INI DARI GOOGLE SHEETS
+    // =========================================================================
+    async function loadCurrentLocation() {
+      hideAlerts();
+      showLoader("Mengambil lokasi booth terkini...");
+      try {
+        const res = await fetch(CONFIG.SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "get_location" })
+        });
+        const data = await res.json();
+        hideLoader();
+
+        if (data && data.status === "success") {
+          setPinPosition(data.lat, data.lng, true);
+          elBooth.value = data.boothNumber || "";
+          elLandmark.value = data.landmark || "";
+          elLastUpdated.textContent = `🕒 Update terakhir: ${data.updatedAt || "-"}`;
+          updatePreviewAndLinks();
+        } else {
+          elLastUpdated.textContent = "⚠️ Belum tersinkron (pastikan Code.gs sudah di-deploy ulang)";
+        }
+      } catch (err) {
+        hideLoader();
+        elLastUpdated.textContent = "⚠️ Gagal memuat dari server (pakai titik default)";
+        updatePreviewAndLinks();
+      }
+    }
+
+    document.getElementById("btn-reload").addEventListener("click", loadCurrentLocation);
+
+    // =========================================================================
+    // SIMPAN & UPDATE KE GOOGLE SHEETS -> OTOMATIS TERBACA DI jpland2_2.html
+    // =========================================================================
+    document.getElementById("location-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      hideAlerts();
+
+      const lat = parseFloat(elLat.value);
+      const lng = parseFloat(elLng.value);
+      const boothNumber = elBooth.value.trim();
+      const landmark = elLandmark.value.trim();
+
+      if (isNaN(lat) || isNaN(lng)) {
+        elError.textContent = "Koordinat peta belum valid.";
+        elError.style.display = "block";
+        return;
+      }
+      if (!boothNumber) {
+        elError.textContent = "Mohon isi Nomor / Nama Booth terlebih dahulu.";
+        elError.style.display = "block";
+        return;
+      }
+
+      showLoader("Menyimpan titik peta & detail booth...");
+      try {
+        const res = await fetch(CONFIG.SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "update_location",
+            lat,
+            lng,
+            boothNumber,
+            landmark
+          })
+        });
+        const data = await res.json();
+        hideLoader();
+
+        if (data && data.status === "success") {
+          elLastUpdated.textContent = `🕒 Update terakhir: ${data.updatedAt}`;
+          elSuccess.innerHTML = `✅ <strong>Berhasil disimpan!</strong> Titik peta, nomor booth <strong>${boothNumber}</strong>, dan patokan lokasi sekarang langsung aktif di halaman pengunjung (<code>jpland2_2.html</code>).`;
+          elSuccess.style.display = "block";
+        } else {
+          elError.textContent = (data && data.message) || "Gagal menyimpan. Pastikan Code.gs terbaru sudah di-Deploy (New version).";
+          elError.style.display = "block";
+        }
+      } catch (err) {
+        hideLoader();
+        elError.textContent = "Koneksi gagal saat menyimpan. Cek internet atau pastikan Apps Script sudah di-deploy ulang.";
+        elError.style.display = "block";
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => map.invalidateSize(), 200);
+      loadCurrentLocation();
+    });
+  </script>
+</body>
+</html>
