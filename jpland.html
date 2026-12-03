@@ -152,6 +152,31 @@
     /* Map */
     .map-wrapper { position: relative; width: 100%; height: 265px; border-radius: 18px; overflow: hidden; border: 2px solid #F4D2E2; background: #F9EFF4; margin-bottom: 12px; }
     #booth-map { width: 100%; height: 100%; z-index: 1; }
+    .booth-detail-card {
+      background: #FFF8E1;
+      border: 1.5px solid #FFD859;
+      border-radius: 15px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      text-align: left;
+    }
+    .booth-detail-badge {
+      display: inline-block;
+      background: var(--pink-main);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+    }
+    .booth-detail-landmark {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5C3D00;
+      line-height: 1.45;
+    }
     .gps-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FDF1F7; border: 1px solid #F6CBE0; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--pink-dark); }
     .gps-distance-badge { background: var(--pink-main); color: var(--white); font-weight: 800; font-size: 11.5px; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
     .btn-refresh-gps { position: absolute; bottom: 10px; right: 10px; z-index: 500; background: var(--white); color: var(--pink-dark); border: 1.5px solid #EBC0D4; border-radius: 10px; padding: 7px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); }
@@ -265,6 +290,108 @@
     .loader-percent { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 20px; color: var(--yellow); }
     .loader-text { font-size: 14px; font-weight: 700; color: var(--white); }
 
+    /* Popup Reminder Peta (Anti-Ragu 100% Gratis) */
+    .reminder-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(64, 2, 31, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeBg 0.25s ease forwards;
+    }
+    .reminder-backdrop.show { display: flex; }
+
+    @keyframes fadeBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .reminder-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      color: var(--text-dark);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2.5px solid var(--yellow);
+      box-shadow: 0 22px 52px rgba(42, 0, 20, 0.55);
+      animation: popModalIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popModalIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reminder-header {
+      background: linear-gradient(135deg, #EC1075 0%, #9E044B 100%);
+      padding: 18px 20px 16px;
+      text-align: center;
+      color: var(--white);
+    }
+    .reminder-badge {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .reminder-header h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 19px;
+      line-height: 1.25;
+      color: var(--white);
+    }
+
+    .reminder-body {
+      padding: 18px 20px 22px;
+      text-align: center;
+    }
+    .reminder-text {
+      background: #FFF6FA;
+      border: 1.5px dashed #EC9EC2;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--text-dark);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .reminder-text strong {
+      color: var(--pink-main);
+      font-weight: 800;
+    }
+    .reminder-perks-mini {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .reminder-chip {
+      background: #FFF6CC;
+      color: #7A5400;
+      border: 1px solid #F2D15B;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -281,6 +408,29 @@
       <div class="loader-percent" id="loader-percent">0%</div>
     </div>
     <div class="loader-text" id="loader-text">Membuat kode voucher kamu...</div>
+  </div>
+
+  <!-- Popup Reminder 100% Gratis (Muncul 3 Detik Pertama di Layar Peta) -->
+  <div class="reminder-backdrop" id="map-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="reminder-title">
+    <div class="reminder-modal">
+      <div class="reminder-header">
+        <span class="reminder-badge">💯 100% Real • Bukan Scam</span>
+        <h3 id="reminder-title">🎉 Tenang, Ini 100% Gratis!</h3>
+      </div>
+      <div class="reminder-body">
+        <div class="reminder-perks-mini">
+          <span class="reminder-chip">✅ Rp 0 / ¥0</span>
+          <span class="reminder-chip">📶 50GB / Bulan</span>
+          <span class="reminder-chip">🆓 FREE 2 Bulan</span>
+        </div>
+        <p class="reminder-text">
+          Ini <strong>100% gratis!</strong> Tanpa keluar biaya sepeserpun, kartu sudah terisi kuota <strong>50GB per bulan</strong> dan tidak ada tagihan alias <strong>FREE selama 2 bulan</strong>, ini <strong>real dan bukan scam</strong>, buktiin sendiri yuk datang ke booth JP Smart!
+        </p>
+        <button type="button" class="btn btn-yellow btn-pulse" id="btn-close-reminder">
+          🚀 Lanjut OTW ke Booth
+        </button>
+      </div>
+    </div>
   </div>
 
   <main class="app-container">
@@ -328,6 +478,12 @@
       <div class="white-card">
         <h2 class="card-title">📍 Arah ke Booth JP Smart</h2>
         <p class="card-desc">Ikuti titik peta di bawah ini untuk menuju ke Booth JP Smart di area IJFF 2026 Odaiba.</p>
+
+        <!-- Detail Nomor Booth & Patokan (Otomatis Update dari lokasi.html) -->
+        <div class="booth-detail-card" id="booth-detail-card">
+          <div class="booth-detail-badge" id="booth-number-display">📍 Booth JP Smart SIM</div>
+          <div class="booth-detail-landmark" id="booth-landmark-display">📌 Area Event IJFF 2026, Shiokaze Park, Odaiba</div>
+        </div>
 
         <div class="gps-status-bar">
           <span id="gps-status-text">📡 Mendeteksi lokasi GPS kamu...</span>
@@ -477,6 +633,7 @@
       BOOTH_LAT: 35.623850,
       BOOTH_LNG: 139.769520,
       BOOTH_NAME: "Booth JP Smart SIM (IJFF 2026)",
+      BOOTH_LANDMARK: "Area Event IJFF 2026, Shiokaze Park, Odaiba",
       VOUCHER_EXPIRE_ISO: "2026-12-13T23:59:59+09:00",
       PROMO_BANNER_IMG: "PASTE_LINK_GAMBAR_BANNER_JPSMART_DISINI",
       PROMO_BANNER_LINK: "https://jpsmart.net/",
@@ -487,6 +644,7 @@
       STORAGE_KEY_VOUCHER: "jpsmart_ijff2026_voucher_v1",
       INSTANT_WIN_CHANCE: 0.5,
       STORAGE_KEY_ROLL: "jpsmart_ijff2026_initial_roll_v1",
+      STORAGE_KEY_MAP_REMINDER: "jpsmart_ijff2026_map_reminder_seen_v1",
       STORAGE_KEY_DEVICE: "jpsmart_ijff2026_device_id"
     };
 
@@ -508,7 +666,27 @@
       localStorage.setItem(CONFIG.STORAGE_KEY_VOUCHER, JSON.stringify(data));
     }
 
+    let mapReminderTimer = null;
+
+    function scheduleMapReminderOnce() {
+      if (localStorage.getItem(CONFIG.STORAGE_KEY_MAP_REMINDER) === "1") return;
+      clearTimeout(mapReminderTimer);
+      mapReminderTimer = setTimeout(() => {
+        const step2Active = document.getElementById("step-2").classList.contains("active");
+        if (step2Active && localStorage.getItem(CONFIG.STORAGE_KEY_MAP_REMINDER) !== "1") {
+          document.getElementById("map-reminder-modal").classList.add("show");
+          localStorage.setItem(CONFIG.STORAGE_KEY_MAP_REMINDER, "1");
+        }
+      }, 3000);
+    }
+
+    document.getElementById("btn-close-reminder").addEventListener("click", () => {
+      document.getElementById("map-reminder-modal").classList.remove("show");
+    });
+
     function goToStep(stepNum) {
+      clearTimeout(mapReminderTimer);
+      document.getElementById("map-reminder-modal").classList.remove("show");
       document.querySelectorAll(".step-section").forEach((sec, idx) => sec.classList.toggle("active", idx + 1 === stepNum));
       document.querySelectorAll(".step-dot").forEach((dot, idx) => {
         dot.classList.remove("active", "done");
@@ -516,7 +694,10 @@
         if (idx + 1 === stepNum) dot.classList.add("active");
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (stepNum === 2) initOrRefreshMap();
+      if (stepNum === 2) {
+        initOrRefreshMap();
+        scheduleMapReminderOnce();
+      }
       if (stepNum === 4) initStep4Extras();
     }
 
@@ -623,11 +804,58 @@
       animate();
     }
 
-    // STEP 2: MAP & GPS
-    let map = null, userMarker = null, routeLine = null, userCoords = null, watchId = null;
+    // STEP 2: MAP & GPS (TERINTEGRASI LIVE DENGAN lokasi.html VIA APPS SCRIPT)
+    let map = null, boothMarker = null, userMarker = null, routeLine = null, userCoords = null, watchId = null;
     const gmapsBtn = document.getElementById("btn-open-gmaps");
     const gpsStatusText = document.getElementById("gps-status-text");
     const gpsDistanceBadge = document.getElementById("gps-distance-badge");
+
+    function applyBoothLocationUI() {
+      const numEl = document.getElementById("booth-number-display");
+      const landEl = document.getElementById("booth-landmark-display");
+      if (numEl) numEl.textContent = `📍 ${CONFIG.BOOTH_NAME}`;
+      if (landEl) landEl.textContent = `📌 Patokan: ${CONFIG.BOOTH_LANDMARK || "Area IJFF 2026 Odaiba"}`;
+
+      updateGmapsLink(userCoords ? userCoords.lat : null, userCoords ? userCoords.lng : null);
+
+      const popupHtml = `<strong>${CONFIG.BOOTH_NAME}</strong><br/><small>${CONFIG.BOOTH_LANDMARK || "Tukar SIM Card 50GB Gratis di sini!"}</small>`;
+      if (boothMarker) {
+        boothMarker.setLatLng([CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG]).setPopupContent(popupHtml);
+      }
+      if (map && !userCoords) {
+        map.setView([CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG], 17);
+      }
+      if (map && userCoords) {
+        const dist = haversineMeters(userCoords.lat, userCoords.lng, CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG);
+        const walkMin = Math.max(1, Math.round(dist / 75));
+        gpsDistanceBadge.textContent = dist < 1000 ? `${dist} m` : `${(dist / 1000).toFixed(1)} km`;
+        gpsStatusText.textContent = dist <= 50 ? "🎯 Kamu sudah sangat dekat dengan Booth!" : `🚶 Estimasi ±${walkMin} menit jalan kaki ke booth`;
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline([[userCoords.lat, userCoords.lng], [CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG]], { color: "#C8085F", weight: 4, dashArray: "8, 8", opacity: 0.9 }).addTo(map);
+        map.fitBounds(L.latLngBounds([[userCoords.lat, userCoords.lng], [CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG]]), { padding: [42, 42], maxZoom: 18 });
+      }
+    }
+
+    async function fetchLatestBoothLocation() {
+      try {
+        if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.includes("PASTE_URL")) return;
+        const res = await fetch(CONFIG.SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "get_location" })
+        });
+        const data = await res.json();
+        if (data && data.status === "success" && !isNaN(parseFloat(data.lat)) && !isNaN(parseFloat(data.lng))) {
+          CONFIG.BOOTH_LAT = parseFloat(data.lat);
+          CONFIG.BOOTH_LNG = parseFloat(data.lng);
+          if (data.boothNumber) CONFIG.BOOTH_NAME = data.boothNumber;
+          if (data.landmark) CONFIG.BOOTH_LANDMARK = data.landmark;
+          applyBoothLocationUI();
+        }
+      } catch (err) {
+        console.warn("Gagal mengambil lokasi booth terbaru, pakai koordinat default:", err);
+      }
+    }
 
     function updateGmapsLink(lat, lng) {
       const dest = `${CONFIG.BOOTH_LAT},${CONFIG.BOOTH_LNG}`;
@@ -643,7 +871,7 @@
     }
 
     function initOrRefreshMap() {
-      updateGmapsLink(null, null);
+      applyBoothLocationUI();
       if (!map) {
         map = L.map("booth-map", { zoomControl: true }).setView([CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG], 17);
         L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
@@ -651,10 +879,13 @@
         }).addTo(map);
 
         const boothIcon = L.divIcon({ className: "", html: `<div class="pin-booth">📶</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
-        L.marker([CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG], { icon: boothIcon })
-          .addTo(map).bindPopup(`<strong>${CONFIG.BOOTH_NAME}</strong><br/>Tukar SIM Card 50GB Gratis di sini!`).openPopup();
+        boothMarker = L.marker([CONFIG.BOOTH_LAT, CONFIG.BOOTH_LNG], { icon: boothIcon })
+          .addTo(map)
+          .bindPopup(`<strong>${CONFIG.BOOTH_NAME}</strong><br/><small>${CONFIG.BOOTH_LANDMARK}</small>`)
+          .openPopup();
       }
       setTimeout(() => map.invalidateSize(), 260);
+      fetchLatestBoothLocation();
       locateUser();
     }
 
@@ -890,6 +1121,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       getOrCreateDeviceId();
+      fetchLatestBoothLocation();
       const saved = getSavedVoucher();
       if (saved && saved.voucher) {
         renderVoucherTicket(saved, true);
